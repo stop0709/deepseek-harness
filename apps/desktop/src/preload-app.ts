@@ -35,6 +35,12 @@ function createProductApi(): DshDesktopProductApi {
       }) },
     },
     deviceInfo: () => ipcRenderer.invoke(DESKTOP_IPC.deviceInfo) as Promise<string>,
+    screenshot: () => ipcRenderer.invoke(DESKTOP_IPC.screenshot) as Promise<{
+      path: string
+      bytes: number
+      cancelled: boolean
+      dataUrl?: string
+    }>,
     keyboard: {
       closeWindow: revision => ipcRenderer.invoke(DESKTOP_IPC.shortcutsCloseWindow, revision) as Promise<void>,
       subscribe: (listener) => {

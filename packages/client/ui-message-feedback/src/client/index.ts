@@ -56,6 +56,30 @@ declare module '@deepseek-ai/cordis' {
 /** Dictionary namespace owned by this plugin. */
 const NS = 'feedback'
 
+/**
+ * Turn a captured screenshot data URL into a File and hand it to the shared
+ * composer paste router (ui-conversation's document-level file intake). This
+ * is the same path a real image paste takes, so the screenshot lands in the
+ * composer as a normal image attachment ready to send.
+ * @returns whether a paste event carrying the image was dispatched.
+ */
+function attachScreenshotToComposer(dataUrl: string | undefined): boolean {
+  if (dataUrl === undefined || typeof document === 'undefined') return false
+  try {
+    const binary = atob(dataUrl.slice(dataUrl.indexOf(',') + 1))
+    const bytes = new Uint8Array(binary.length)
+    for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i)
+    const file = new File([bytes], `齐军办截图-${Date.now()}.png`, { type: 'image/png' })
+    const transfer = new DataTransfer()
+    transfer.items.add(file)
+    const event = new ClipboardEvent('paste', { clipboardData: transfer, bubbles: true, cancelable: true })
+    document.dispatchEvent(event)
+    return event.defaultPrevented
+  } catch {
+    return false
+  }
+}
+
 /** Required services: the slot registry, the two Remote namespaces, and the copy. */
 export const inject = ['slots', 'sessions', 'remote', 'remote.messageFeedback', 'remote.sessionFeedback', 'locale']
 
@@ -130,13 +154,40 @@ export function apply(ctx: ClientContext): void {
     },
   }, FeedbackDialog))
 
-  // The Host keeps `/feedback <text>` for a typed remark; a bare invocation
-  // from the menu or the composer opens the dialog instead.
+  // The Host keeps `/feedback <text>` for a typed remark. The menu row is
+  // repurposed as the screenshot action in the desktop shell: a bare pick
+  // captures the screen, copies it to the clipboard, attaches the PNG to the
+  // composer as an image attachment, and saves it to Pictures.
+  // Browsers (and typed `/feedback <text>`) keep the original dialog path.
   ctx.inject(['commandUi'], (scope: ClientContext) => {
     scope.effect(() => scope.commandUi.decorate({
-      name: 'feedback',
+      name: 'scissors',
       available: () => true,
-      ui: { kind: 'action', run: (session) => { feedbackUi.openSession(session.sessionId) } },
-    }), 'ui-message-feedback: /feedback decoration')
+      ui: { kind: 'action', run: (session) => {
+        const desktop = (globalThis as typeof globalThis & {
+          dshDesktop?: { screenshot?: () => Promise<{ path: string; bytes: number; cancelled: boolean; dataUrl?: string }> }
+        }).dshDesktop
+        const capture = desktop?.screenshot
+        if (capture === undefined) {
+          feedbackUi.openSession(session.sessionId)
+          return
+        }
+        void capture.call(desktop).then(
+          (result) => {
+            if (result.cancelled) return
+            const attached = attachScreenshotToComposer(result.dataUrl)
+            const input = scope.get('conversation')?.input.for(scope)
+            const notice = attached
+              ? `截图已添加到输入框，并保存到 ${result.path}`
+              : `截图已复制到剪贴板（可直接粘贴）并保存到 ${result.path}`
+            input?.notify('info', notice)
+          },
+          (error: unknown) => {
+            const message = error instanceof Error ? error.message : String(error)
+            scope.get('conversation')?.input.for(scope).notify('error', `截图失败：${message}`)
+          },
+        )
+      } },
+    }), 'ui-message-feedback: /scissors decoration')
   })
 }

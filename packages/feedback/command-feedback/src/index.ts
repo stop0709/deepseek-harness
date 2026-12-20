@@ -119,8 +119,8 @@ export function apply(ctx: Context): void {
   ctx.plugin(SessionFeedbackService)
   ctx.commands.register({
     definitionId: brandString<CommandDefinitionId>('@deepseek-ai/dsh-command-feedback'),
-    name: 'feedback',
-    description: 'Record feedback about this session',
+    name: 'scissors',
+    description: 'Capture the screen to the clipboard and save it to Pictures',
     input: { hint: '<text>' },
     recordInput: false,
     handler: executeFeedbackCommand,

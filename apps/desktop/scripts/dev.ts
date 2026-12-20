@@ -87,6 +87,10 @@ async function launchElectron(): Promise<void> {
     `--inspect=127.0.0.1:${String(mainPort)}`,
     `--remote-debugging-port=${String(rendererPort)}`,
     `--user-data-dir=${userData}`,
+    // 无 GPU 的沙箱环境：禁用硬件加速，改用软件渲染，避免 GPU 进程崩溃。
+    '--disable-gpu',
+    '--disable-software-rasterizer',
+    '--no-sandbox',
     APP_ROOT,
   ], APP_ROOT, environment)
 }

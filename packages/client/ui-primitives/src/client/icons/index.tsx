@@ -303,6 +303,9 @@ export const IconUsersOutlineMedium = productIcon('users-outline', 'medium')
 /** Regular one-pixel IconPaperPlaneOutline artwork. */
 export const IconPaperPlaneOutlineRegular = productIcon('paper-plane-outline', 'regular')
 
+/** Regular one-pixel IconScissorsOutline artwork. */
+export const IconScissorsOutlineRegular = productIcon('scissors-outline', 'regular')
+
 /** Medium IconPaperPlaneOutline artwork with a 1.3px stroke. */
 export const IconPaperPlaneOutlineMedium = productIcon('paper-plane-outline', 'medium')
 

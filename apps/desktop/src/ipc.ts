@@ -13,6 +13,7 @@ import type { SharedTextureClientExport } from '@deepseek-ai/dsh-shared-texture/
 export const DESKTOP_IPC = {
   fileSave: 'dsh-desktop:file-save',
   clipboardImageRead: 'dsh-desktop:clipboard-image-read',
+  screenshot: 'dsh-desktop:screenshot',
   shortcutsInput: 'dsh-desktop:shortcuts-input',
   shortcutsCloseWindow: 'dsh-desktop:shortcuts-close-window',
   shortcutsGet: 'dsh-desktop:shortcuts-get',
@@ -110,6 +111,12 @@ export interface DshDesktopProductApi {
    * @returns `name=value` fields separated by `; `, with no hostname, user name, or serial number.
    */
   deviceInfo(): Promise<string>
+  /**
+   * Capture the primary display as PNG, copy it to the clipboard and save it
+   * under the user's Pictures folder.
+   * @returns the saved file path and PNG byte count.
+   */
+  screenshot(): Promise<{ path: string; bytes: number; cancelled: boolean; dataUrl?: string }>
   /**
    * Textures the Desktop Host presents in this window; see {@link SharedTextureClientExport}. Desktop-internal: frame
    * forwarding consumes it for the document's whole life, so plugins use frame forwarding instead.
