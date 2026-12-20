@@ -1337,8 +1337,6 @@ async function main(): Promise<void> {
     { type: 'separator' },
     shortcuts.settingsMenuItem(currentDesktopLocale().messages.settingsMenu,
       enteredWorkspace && !isMandatory(), () => { focusPrimaryWindow() }),
-    { type: 'separator' },
-    { label: currentDesktopLocale().messages.checkUpdatesMenu, click: () => { void openUpdatePrompt(true) } },
     ...process.platform === 'darwin' || process.platform === 'win32'
       || (process.platform === 'linux' && app.isPackaged && process.env.APPIMAGE && process.getuid?.() !== 0)
       ? [{ label: currentDesktopLocale().messages.cliCommandMenu, click: () => { void commandManager.show() } }] : [],

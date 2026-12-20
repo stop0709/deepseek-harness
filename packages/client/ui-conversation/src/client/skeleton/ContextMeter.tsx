@@ -4,7 +4,7 @@
  * Renders nothing until a provider reports both pressure and a route
  * capacity. */
 
-import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { useCallback, useId, useRef, useState } from 'react'
 import type { UseProjection } from '@deepseek-ai/dsh-api-session-controller/client'
 // Type-only: the `contextPressure` / `contextBreakdown` projection key merges.
 import type {} from '@deepseek-ai/dsh-token-meter/client'
@@ -60,22 +60,23 @@ export function ContextMeter({ useProjection, t, Portal }: ContextMeterProps) {
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLSpanElement | null>(null)
   const panelRef = useRef<HTMLDivElement | null>(null)
-  const context = contextOccupancy(pressure)
-  const available = context !== null
+  const measured = contextOccupancy(pressure)
+  // The meter stays visible even before a provider reports pressure: a fresh
+  // session still has a context window and a heuristic breakdown, so show a
+  // 0% ring and let the detail panel open with whatever is known so far.
+  const breakdownTotal = breakdown === undefined
+    ? 0
+    : breakdown.systemTokens + breakdown.toolsTokens + breakdown.messageTokens
+  const context = measured ?? (breakdownTotal > 0
+    ? { percent: 0, usedTokens: breakdownTotal, contextWindow: pressure?.contextWindow ?? 0 }
+    : { percent: 0, usedTokens: 0, contextWindow: pressure?.contextWindow ?? 0 })
   const anchorName = `--dsh-context-${useId().replace(/[^\w-]/g, '')}`
-  useDismissOnOutsidePointer(rootRef, open && available, setOpen, panelRef)
-
-  // A model switch can temporarily remove capacity while this component stays
-  // mounted. Close the now-unavailable panel instead of preserving stale UI.
-  useEffect(() => {
-    if (!available && open) setOpen(false)
-  }, [available, open])
+  useDismissOnOutsidePointer(rootRef, open, setOpen, panelRef)
 
   const closeOnEscape = useCallback((e: KeyboardEvent): void => {
     if (e.key === 'Escape') setOpen(false)
   }, [])
 
-  if (context === null) return null
   const percent = context.percent
   const reading = `${percent}%`
   const [headBefore = '', headAfter = ''] = t('context.aria', { percent: READING_SLOT })
@@ -86,9 +87,6 @@ export function ContextMeter({ useProjection, t, Portal }: ContextMeterProps) {
   // breakdown only proportions its colored parts. A zero-width part is dropped
   // instead of rendered: `.segment`'s min-width keeps a hairline part visible,
   // which at 0% occupancy would draw a filled bar over an empty context.
-  const breakdownTotal = breakdown === undefined
-    ? 0
-    : breakdown.systemTokens + breakdown.toolsTokens + breakdown.messageTokens
   const parts = breakdown === undefined || breakdownTotal === 0
     ? [{ key: 'total', color: undefined, width: percent }]
     : ROWS.map(row => ({ key: row.key, color: row.color, width: percent * breakdown[row.key] / breakdownTotal }))
@@ -137,7 +135,9 @@ export function ContextMeter({ useProjection, t, Portal }: ContextMeterProps) {
             {/* `~`: usedTokens prefers projectedTokens, whose surface delta is
                 heuristically repriced on top of the provider-anchored sample. */}
             <span className={css.figures}>
-              {`~${formatTokens(context.usedTokens, t)} / ${formatTokens(context.contextWindow, t)}`}
+              {context.contextWindow > 0
+                ? `~${formatTokens(context.usedTokens, t)} / ${formatTokens(context.contextWindow, t)}`
+                : `~${formatTokens(context.usedTokens, t)}`}
             </span>
           </div>
           <div className={css.bar}>

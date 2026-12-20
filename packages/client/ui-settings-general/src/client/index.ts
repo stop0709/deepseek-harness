@@ -38,7 +38,7 @@ import { DesktopUpdateSource } from './desktop-update-source.ts'
 import { CloseLabel, HeaderContent, TriggerContent } from './chrome.tsx'
 import { GeneralSection, type GeneralSectionInjected } from './GeneralSection.tsx'
 import { SettingsSectionView } from './SettingsSectionView.tsx'
-import { GeneralGroup, DisplayGroup, InteractionGroup, NotificationsGroup, DataGroup, UpdatesGroup } from './GeneralGroup.tsx'
+import { GeneralGroup, DisplayGroup, InteractionGroup, NotificationsGroup } from './GeneralGroup.tsx'
 import { CurrentVersionRow, type CurrentVersionRowInjected } from './CurrentVersionRow.tsx'
 import { DeveloperToolsRow, type DeveloperToolsRowInjected } from './DeveloperToolsRow.tsx'
 import { SettingsDocumentAction } from './SettingsDocumentAction.tsx'
@@ -162,16 +162,6 @@ export function apply(ctx: ClientContext): void {
     label: () => t('general.group.notifications'),
     children: { 'settings.general.group.notifications.item': { kind: 'list', scope: 'root' } },
   }, NotificationsGroup))
-  ctx.slots.inject('settings.general.group', () => ctx.slots.register({
-    name: 'settings.general.group', id: 'data', order: 50,
-    label: () => t('general.group.data'),
-    children: { 'settings.general.group.data.item': { kind: 'list', scope: 'root' } },
-  }, DataGroup))
-  ctx.slots.inject('settings.general.group', () => ctx.slots.register({
-    name: 'settings.general.group', id: 'updates', order: 60,
-    label: () => t('general.group.updates'),
-    children: { 'settings.general.group.updates.item': { kind: 'list', scope: 'root' } },
-  }, UpdatesGroup))
   // The shared ConfigForm mirror updates after document commits and reconnects.
   const documentController = ctx.remote.$host.isLoopback
     ? new SettingsDocumentStore(ctx, ctx.configForms.describe())

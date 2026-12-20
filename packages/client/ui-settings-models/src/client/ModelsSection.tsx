@@ -383,7 +383,9 @@ function Loaded({ injected, renderSlot }: { injected: ModelsSectionFace; renderS
   // One fact decides both first-run postures on this page and the onboarding
   // step: whether the user already has a provider to talk to.
   const anyUsable = state.rows.some(providerUsable)
-  const configured = state.rows.filter(row => row.configured)
+  // Hide the built-in DeepSeek API route: this build uses a local model, and
+  // the unconfigured DeepSeek row is neither usable nor removable from the UI.
+  const configured = state.rows.filter(row => row.configured && row.entry.provider !== 'deepseek-official')
   const configurable = state.rows.filter(row => state.namespaces.has(row.entry.settingsNs))
   const addable: AddableRow[] = state.rows.flatMap((row) => {
     const namespace = state.namespaces.get(row.entry.settingsNs)

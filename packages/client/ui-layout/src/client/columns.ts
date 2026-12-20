@@ -13,8 +13,8 @@ export const CENTER_MIN = 400
 export const SIDEBAR_MIN = 264
 /** Sidebar drag clamp ceiling. */
 export const SIDEBAR_MAX = 420
-/** Sidebar width before any user drag. */
-export const SIDEBAR_DEFAULT = 280
+/** Sidebar width before any user drag. Wide enough for the full local-build brand caption. */
+export const SIDEBAR_DEFAULT = 360
 /** Closed-sidebar rail: a 24px icon column between 16px horizontal paddings. */
 export const SIDEBAR_COLLAPSED = 56
 /** Frame width below which the sidebar overlays the main content without a rail. */
